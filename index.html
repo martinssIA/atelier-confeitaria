@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#8E3B46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Atelier Confeitaria</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <section id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="marca-selo">ATELIER</div>
+      <h1>Confeitaria &amp; Pâtisserie</h1>
+      <div class="divisor-ouro"></div>
+      <p>Gestão de estoque, custos de produção, pedidos, caixa e frete. Acesso exclusivo via Gmail autorizado.</p>
+      <button id="btn-login-google" class="btn btn-primary btn-full">Entrar com Gmail</button>
+      <p id="login-erro" class="msg-erro oculto"></p>
+    </div>
+  </section>
+
+  <div id="app-shell" class="app-shell oculto">
+    <header class="topbar">
+      <div class="topbar-info">
+        <span class="topbar-marca">Atelier Confeitaria</span>
+        <small id="user-email" class="subtitulo"></small>
+      </div>
+
+      <div class="topbar-acoes">
+        <button id="btn-abrir-calendario" class="btn btn-sec btn-icone" title="Agenda" aria-label="Agenda">
+          <i data-lucide="calendar-days"></i>
+        </button>
+        <button id="btn-notificacoes" class="btn btn-sec btn-icone" title="Notificações" aria-label="Notificações">
+          <i data-lucide="bell"></i>
+          <span id="badge-notif" class="badge-sino oculto">0</span>
+        </button>
+        <button id="btn-instalar-app" class="btn btn-sec btn-icone oculto" title="Instalar App" aria-label="Instalar App">
+          <i data-lucide="smartphone"></i>
+        </button>
+        <button id="btn-exportar" class="btn btn-sec btn-icone" title="Exportar Dados" aria-label="Exportar Dados">
+          <i data-lucide="download"></i>
+        </button>
+        <button id="btn-sair" class="btn btn-ghost btn-icone" title="Sair" aria-label="Sair">
+          <i data-lucide="log-out"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="conteudo">
+      <section id="painel-alertas" class="alertas-box oculto"></section>
+
+      <section id="aba-ingredientes">
+        <div class="barra-busca">
+          <input id="busca-ingrediente" type="search" placeholder="Buscar ingrediente ou categoria..." />
+          <select id="filtro-alerta">
+            <option value="todos">Todos</option>
+            <option value="alertas">Com alerta</option>
+            <option value="baixo">Estoque baixo</option>
+            <option value="validade">Validade (5d)</option>
+          </select>
+        </div>
+        <button id="btn-cal-validades" class="btn btn-ghost btn-sm" style="margin-bottom:10px;">
+          <i data-lucide="calendar-days"></i> Ver Calendário de Validades
+        </button>
+        <div id="resumo-estoque" class="resumo-grid"></div>
+        <div id="lista-ingredientes" class="lista-cards"></div>
+      </section>
+
+      <section id="aba-receitas" class="oculto">
+        <div class="barra-busca">
+          <input id="busca-receita" type="search" placeholder="Buscar receita..." />
+          <button id="btn-config-custos" class="btn btn-sec btn-sm">Custos do Atelier</button>
+        </div>
+        <div id="resumo-custos-atelier" class="resumo-grid"></div>
+        <div class="modal-acoes" style="margin-bottom:12px;">
+          <button id="btn-nova-receita" class="btn btn-primary btn-full">+ Nova Receita</button>
+        </div>
+        <div id="lista-receitas" class="lista-cards"></div>
+      </section>
+
+      <section id="aba-pedidos" class="oculto">
+        <div class="barra-busca">
+          <select id="filtro-status-pedido">
+            <option value="todos">Todos os status</option>
+            <option value="orcamento">Orçamentos</option>
+            <option value="confirmado">Confirmados</option>
+            <option value="pronto">Prontos</option>
+            <option value="entregue">Entregues</option>
+            <option value="cancelado">Cancelados</option>
+          </select>
+          <button id="btn-novo-pedido" class="btn btn-primary btn-sm">+ Novo Pedido</button>
+        </div>
+        <button id="btn-cal-entregas" class="btn btn-ghost btn-sm" style="margin-bottom:10px;">
+          <i data-lucide="calendar-days"></i> Ver Calendário de Entregas
+        </button>
+        <div id="resumo-pedidos" class="resumo-grid"></div>
+        <div id="lista-pedidos" class="lista-cards"></div>
+      </section>
+
+      <section id="aba-caixa" class="oculto">
+        <div class="barra-busca">
+          <select id="filtro-caixa-periodo">
+            <option value="mes_atual">Mês atual</option>
+            <option value="hoje">Hoje</option>
+            <option value="30_dias">Últimos 30 dias</option>
+            <option value="personalizado">Período personalizado</option>
+            <option value="todos">Todo o histórico</option>
+          </select>
+          <select id="filtro-caixa-tipo">
+            <option value="todos">Entradas e Saídas</option>
+            <option value="entrada">Só Entradas</option>
+            <option value="saida">Só Saídas</option>
+          </select>
+        </div>
+        <div id="wrap-caixa-personalizado" class="grid-2 oculto" style="margin-bottom:10px;">
+          <label>De<input id="filtro-caixa-inicio" type="date" /></label>
+          <label>Até<input id="filtro-caixa-fim" type="date" /></label>
+        </div>
+        <div id="resumo-caixa" class="resumo-grid" style="grid-template-columns:repeat(2,1fr);"></div>
+        <div class="modal-acoes" style="margin-bottom:12px;">
+          <button id="btn-novo-caixa" class="btn btn-primary btn-full">+ Lançamento Manual (Entrada / Saída)</button>
+        </div>
+        <div id="lista-caixa" class="lista-cards"></div>
+      </section>
+
+      <section id="aba-frete" class="oculto">
+        <div class="barra-busca">
+          <select id="fr-modo">
+            <option value="auto">Automático (Endereço) + Editável</option>
+            <option value="manual">Somente Manual (Offline)</option>
+          </select>
+          <button id="btn-config-frete" class="btn btn-sec btn-sm">Veículo &amp; Padrões</button>
+        </div>
+        <form id="form-frete" class="card" style="margin-bottom:14px;">
+          <div id="wrap-fr-auto">
+            <label>Endereço de origem (Atelier)<input id="fr-origem" type="text" placeholder="Rua, número, cidade" /></label>
+            <label>Endereço de entrega (Cliente)<input id="fr-destino" type="text" placeholder="Rua, número, bairro, cidade" /></label>
+            <button type="button" id="btn-calcular-rota-ors" class="btn btn-sec btn-full" style="margin-bottom:8px;">
+              Buscar Distância e Tempo Automaticamente
+            </button>
+            <small id="fr-rota-status" class="subtitulo" style="margin-bottom:10px;"></small>
+          </div>
+          <div class="grid-2">
+            <label>Distância ida (km) *<input id="fr-distancia" type="number" step="0.1" min="0" required /></label>
+            <label>Tempo ida (min) *<input id="fr-tempo" type="number" step="1" min="0" required /></label>
+          </div>
+          <div class="grid-2">
+            <label>Consumo (km/L) *<input id="fr-consumo" type="number" step="0.1" min="0.1" required /></label>
+            <label>Combustível (R$/L) *<input id="fr-combustivel" type="number" step="0.01" min="0" required /></label>
+          </div>
+          <div class="grid-2">
+            <label>Valor/hora entrega (R$)<input id="fr-valor-hora" type="number" step="0.01" min="0" required /></label>
+            <label>Margem de lucro (%) — 0% só custo<input id="fr-margem" type="number" step="1" min="0" max="94" value="0" /></label>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;">
+            <input id="fr-ida-volta" type="checkbox" checked style="width:auto;" /> Considerar ida e volta (2×)
+          </label>
+          <label>Aplicar este frete em um Pedido (opcional)
+            <select id="fr-pedido-id"></select>
+          </label>
+          <div id="fr-preview" class="preview-custo"></div>
+          <button type="submit" class="btn btn-primary btn-full">Salvar Frete</button>
+        </form>
+        <div id="lista-fretes" class="lista-cards"></div>
+      </section>
+    </main>
+
+    <button id="btn-novo-ingrediente" class="fab" aria-label="Novo ingrediente">+</button>
+
+    <nav class="bottom-nav">
+      <button class="nav-item ativo" data-aba="ingredientes"><i data-lucide="package"></i><span>Estoque</span></button>
+      <button class="nav-item" data-aba="receitas"><i data-lucide="chef-hat"></i><span>Receitas</span></button>
+      <button class="nav-item" data-aba="pedidos"><i data-lucide="clipboard-list"></i><span>Pedidos</span></button>
+      <button class="nav-item" data-aba="caixa"><i data-lucide="wallet"></i><span>Caixa</span></button>
+      <button class="nav-item" data-aba="frete"><i data-lucide="truck"></i><span>Frete</span></button>
+    </nav>
+  </div>
+
+  <dialog id="modal-ingrediente" class="modal">
+    <form id="form-ingrediente" method="dialog">
+      <h2 id="titulo-modal-ingrediente">Novo Ingrediente</h2>
+      <input type="hidden" id="ing-id" />
+      <label>Nome *<input id="ing-nome" type="text" required placeholder="Ex: Chocolate Callebaut 54%" /></label>
+      <div class="grid-2">
+        <label>Categoria<input id="ing-categoria" type="text" placeholder="Ex: Chocolates" /></label>
+        <label>Unidade base *
+          <select id="ing-unidade">
+            <option value="g">Gramas (g)</option>
+            <option value="ml">Mililitros (ml)</option>
+            <option value="un">Unidade (un)</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid-2">
+        <label>Tamanho embalagem *<input id="ing-tamanho" type="number" step="0.01" min="0.01" required placeholder="Ex: 1000" /></label>
+        <label>Preço pago (R$) *<input id="ing-preco" type="number" step="0.01" min="0" required placeholder="Ex: 68.00" /></label>
+      </div>
+      <div class="grid-2">
+        <label>Perda padrão (%)<input id="ing-perda" type="number" step="0.1" min="0" max="99.9" value="0" /></label>
+        <label>Estoque mínimo<input id="ing-minimo" type="number" step="0.01" min="0" value="0" /></label>
+      </div>
+      <div class="grid-2">
+        <label>Estoque atual<input id="ing-estoque" type="number" step="0.01" min="0" value="0" /></label>
+        <label>Validade<input id="ing-validade" type="date" /></label>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;">
+        <input id="ing-controlar-estoque" type="checkbox" checked style="width:auto;" />
+        Controlar estoque (desmarque para frutas frescas/perecíveis sob demanda)
+      </label>
+      <div id="preview-custo" class="preview-custo"></div>
+      <div class="modal-acoes">
+        <button type="button" id="btn-excluir-ingrediente" class="btn btn-perigo oculto">Excluir</button>
+        <button type="button" class="btn btn-ghost" data-fechar="modal-ingrediente">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-movimento" class="modal">
+    <form id="form-movimento" method="dialog">
+      <h2 id="titulo-modal-movimento">Movimentar Estoque</h2>
+      <input type="hidden" id="mov-ing-id" />
+      <input type="hidden" id="mov-tipo" />
+      <p id="mov-ing-nome" class="subtitulo destaque-sub"></p>
+      <div id="wrap-modo-qtd">
+        <label>Como deseja informar a entrada?
+          <select id="mov-modo-qtd">
+            <option value="embalagens">Por quantidade de embalagens</option>
+            <option value="base">Direto na unidade base</option>
+          </select>
+        </label>
+      </div>
+      <label>Quantidade (<span id="mov-unidade-label">embalagens</span>) *
+        <input id="mov-qtd" type="number" step="0.01" min="0.01" required />
+      </label>
+      <div id="mov-qtd-preview" class="preview-custo oculto"></div>
+      <div id="wrap-mov-entrada">
+        <label>Valor total pago nesta compra (R$, opcional)
+          <input id="mov-valor" type="number" step="0.01" min="0" placeholder="Vazio mantém o preço atual" />
+        </label>
+        <label>Regra de preço
+          <select id="mov-modo-preco">
+            <option value="ultimo">Último preço pago (padrão)</option>
+            <option value="media_ponderada">Média ponderada</option>
+          </select>
+        </label>
+        <label>Nova validade (opcional)<input id="mov-validade" type="date" /></label>
+      </div>
+      <div id="wrap-mov-ajuste" class="oculto">
+        <label>Tipo de movimentação
+          <select id="mov-direcao">
+            <option value="menos">Baixa / Perda (-)</option>
+            <option value="mais">Ajuste positivo (+)</option>
+          </select>
+        </label>
+      </div>
+      <label>Observação / Motivo<input id="mov-motivo" type="text" placeholder="Ex: Compra fornecedor / Descarte" /></label>
+      <div class="modal-acoes">
+        <button type="button" class="btn btn-ghost" data-fechar="modal-movimento">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-historico" class="modal">
+    <div>
+      <h2 id="titulo-historico">Histórico</h2>
+      <div id="lista-historico" class="lista-historico"></div>
+      <div class="modal-acoes">
+        <button type="button" class="btn btn-ghost" data-fechar="modal-historico">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="modal-config-custos" class="modal">
+    <form id="form-config-custos" method="dialog">
+      <h2>Custos do Atelier</h2>
+      <div class="grid-2">
+        <label>Mão de obra (R$/hora)<input id="cfg-mao-obra" type="number" step="0.01" min="0" required /></label>
+        <label>Gás de forno (R$/hora)<input id="cfg-gas" type="number" step="0.01" min="0" required /></label>
+      </div>
+      <div class="grid-2">
+        <label>Energia elétrica (R$/hora)<input id="cfg-energia" type="number" step="0.01" min="0" required /></label>
+        <label>Custo fixo mensal (R$)<input id="cfg-fixo-mensal" type="number" step="0.01" min="0" required /></label>
+      </div>
+      <div class="grid-2">
+        <label>Produção mensal (kg)<input id="cfg-prod-mensal" type="number" step="0.1" min="0.1" required /></label>
+        <label>Taxa maquininha (%)<input id="cfg-taxa" type="number" step="0.1" min="0" max="90" required /></label>
+      </div>
+      <label>Lucro padrão (%)<input id="cfg-lucro" type="number" step="0.1" min="0" max="90" required /></label>
+      <div class="modal-acoes">
+        <button type="button" class="btn btn-ghost" data-fechar="modal-config-custos">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar Custos</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-receita" class="modal">
+    <form id="form-receita" method="dialog">
+      <h2 id="titulo-modal-receita">Nova Receita</h2>
+      <input type="hidden" id="rec-id" />
+      <div class="grid-2">
+        <label>Nome do bolo/receita *<input id="rec-nome" type="text" required placeholder="Ex: Bolo Pistache" /></label>
+        <label>Categoria<input id="rec-categoria" type="text" placeholder="Ex: Bolos Festivos" /></label>
+      </div>
+      <div class="grid-2">
+        <label>Ingrediente do estoque<select id="rec-select-ing"></select></label>
+        <label>Qtd (g / ml / un)<input id="rec-qtd-ing" type="number" step="0.01" min="0.01" /></label>
+      </div>
+      <button type="button" id="btn-add-item-receita" class="btn btn-sec btn-sm" style="margin-bottom:8px;">+ Adicionar do estoque</button>
+      <div id="rec-lista-itens" class="lista-historico" style="max-height:130px;margin-bottom:10px;"></div>
+      <div class="grid-2">
+        <label>Perecível avulso (ex: Fruta)<input id="rec-avulso-nome" type="text" placeholder="Ex: Morango fresco" /></label>
+        <label>Valor na receita (R$)<input id="rec-avulso-valor" type="number" step="0.01" min="0.01" placeholder="Ex: 18.00" /></label>
+      </div>
+      <button type="button" id="btn-add-avulso-receita" class="btn btn-sec btn-sm" style="margin-bottom:8px;">+ Adicionar perecível sem estoque</button>
+      <div id="rec-lista-avulsos" class="lista-historico" style="max-height:110px;margin-bottom:10px;"></div>
+      <div class="grid-2">
+        <label>Rendimento bruto (kg) *<input id="rec-rendimento" type="number" step="0.01" min="0.05" required /></label>
+        <label>Perda na receita (%)<input id="rec-perda" type="number" step="0.1" min="0" max="99.9" value="0" /></label>
+      </div>
+      <div class="grid-2">
+        <label>Mão de obra (min)<input id="rec-min-mo" type="number" step="1" min="0" value="60" /></label>
+        <label>Embalagem da receita (R$)<input id="rec-embalagem" type="number" step="0.01" min="0" value="0" /></label>
+      </div>
+      <div class="grid-2">
+        <label>Gás (min)<input id="rec-min-gas" type="number" step="1" min="0" value="40" /></label>
+        <label>Ou Gás manual (R$)<input id="rec-gas-manual" type="number" step="0.01" min="0" placeholder="Opcional" /></label>
+      </div>
+      <div class="grid-2">
+        <label>Energia (min)<input id="rec-min-ene" type="number" step="1" min="0" value="40" /></label>
+        <label>Ou Energia manual (R$)<input id="rec-energia-manual" type="number" step="0.01" min="0" placeholder="Opcional" /></label>
+      </div>
+      <div class="grid-2">
+        <label>Taxa maquininha (%)<input id="rec-taxa" type="number" step="0.1" min="0" max="90" /></label>
+        <label>Lucro desejado (%)<input id="rec-lucro" type="number" step="0.1" min="0" max="90" /></label>
+      </div>
+      <div class="grid-2">
+        <label>Ajuste no lucro (%) — estilo Gigu<input id="rec-ajuste-lucro" type="number" step="1" min="-95" value="0" /></label>
+        <label>Fixo manual/kg (R$)<input id="rec-fixo-manual" type="number" step="0.01" min="0" placeholder="Usa padrão" /></label>
+      </div>
+      <label>Simular preço manual/kg (R$, opcional)<input id="rec-preco-manual" type="number" step="0.01" min="0" placeholder="Mostra lucro real desse preço" /></label>
+      <div id="rec-preview" class="preview-custo"></div>
+      <div class="modal-acoes">
+        <button type="button" id="btn-excluir-receita" class="btn btn-perigo oculto">Excluir</button>
+        <button type="button" class="btn btn-ghost" data-fechar="modal-receita">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar Receita</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-pedido" class="modal">
+    <form id="form-pedido" method="dialog">
+      <h2>Pedido / Orçamento</h2>
+      <input type="hidden" id="ped-id" />
+      <div class="subtitulo" style="font-weight:700;margin-bottom:6px;">1. Cliente e Entrega</div>
+      <div class="grid-2">
+        <label>Nome do cliente *<input id="ped-cliente" type="text" required placeholder="Nome completo" /></label>
+        <label>WhatsApp / Telefone<input id="ped-telefone" type="tel" /></label>
+      </div>
+      <div class="grid-2">
+        <label>Data da entrega<input id="ped-data-entrega" type="date" /></label>
+        <label>Hora<input id="ped-hora-entrega" type="time" /></label>
+      </div>
+      <div class="subtitulo" style="font-weight:700;margin:6px 0;">2. Bolos do Pedido</div>
+      <div class="grid-2">
+        <label>Bolo / Receita<select id="ped-select-rec"></select></label>
+        <label>Peso (kg)<input id="ped-peso-kg" type="number" step="0.1" min="0.1" placeholder="Ex: 2.5" /></label>
+      </div>
+      <button type="button" id="btn-add-item-pedido" class="btn btn-sec btn-sm" style="margin-bottom:8px;">+ Adicionar bolo</button>
+      <div id="ped-lista-itens" class="lista-historico" style="max-height:130px;margin-bottom:10px;"></div>
+      <div class="subtitulo" style="font-weight:700;margin:6px 0;">3. Desconto, Pagamento e Sinal (30%)</div>
+      <div class="grid-2">
+        <label>Forma de pagamento
+          <select id="ped-pagamento">
+            <option value="pix">PIX / Dinheiro (sem taxa)</option>
+            <option value="cartao">Cartão (com taxa)</option>
+          </select>
+        </label>
+        <label>Ajuste no lucro (%) — estilo Gigu
+          <input id="ped-ajuste-lucro" type="number" step="1" min="-95" value="0" />
+        </label>
+      </div>
+      <div class="grid-2">
+        <label>Desconto ao cliente (%)<input id="ped-desconto-pct" type="number" step="0.5" min="0" max="100" value="0" /></label>
+        <label>Situação do pagamento
+          <select id="ped-status-pagamento">
+            <option value="a_receber">A receber</option>
+            <option value="sinal">Apenas sinal (30%)</option>
+            <option value="parcelado">Parcelado</option>
+            <option value="pago">Pago (100%)</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid-2">
+        <label>Valor já recebido (R$)<input id="ped-valor-recebido" type="number" step="0.01" min="0" value="0" /></label>
+        <div id="wrap-ped-parcelas" class="oculto">
+          <label>Nº de parcelas<input id="ped-parcelas" type="number" min="2" max="12" value="2" /></label>
+        </div>
+      </div>
+      <label>Observações<input id="ped-obs" type="text" placeholder="Ex: Decoração com flores naturais" /></label>
+      <div id="ped-preview" class="preview-custo"></div>
+      <div class="modal-acoes" style="flex-wrap:wrap;">
+        <button type="button" id="btn-copiar-orcamento" class="btn btn-sec btn-sm">Copiar Orçamento</button>
+        <button type="button" class="btn btn-ghost" data-fechar="modal-pedido">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar Pedido</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-caixa" class="modal">
+    <form id="form-caixa" method="dialog">
+      <h2 id="titulo-modal-caixa">Lançamento no Caixa</h2>
+      <input type="hidden" id="cx-id" />
+      <div class="grid-2">
+        <label>Data *<input id="cx-data" type="date" required /></label>
+        <label>Tipo *
+          <select id="cx-tipo">
+            <option value="entrada">Entrada (+)</option>
+            <option value="saida">Saída (-)</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid-2">
+        <label>Categoria<input id="cx-categoria" type="text" placeholder="Ex: Ingredientes, Gás, Venda" /></label>
+        <label>Forma de pagamento
+          <select id="cx-pagamento">
+            <option value="PIX/Dinheiro">PIX / Dinheiro</option>
+            <option value="Cartão">Cartão</option>
+            <option value="Transferência">Transferência</option>
+          </select>
+        </label>
+      </div>
+      <label>Valor (R$) *<input id="cx-valor" type="number" step="0.01" min="0.01" required /></label>
+      <label>Descrição *<input id="cx-descricao" type="text" required placeholder="Ex: Compra chocolate / Venda pronta-entrega" /></label>
+      <div class="modal-acoes">
+        <button type="button" id="btn-excluir-caixa" class="btn btn-perigo oculto">Excluir</button>
+        <button type="button" class="btn btn-ghost" data-fechar="modal-caixa">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-config-frete" class="modal">
+    <form id="form-config-frete" method="dialog">
+      <h2>Padrões de Frete</h2>
+      <label>Endereço padrão do Atelier<input id="cfg-fr-origem" type="text" /></label>
+      <label>Chave API OpenRouteService (opcional)<input id="cfg-fr-ors-key" type="text" placeholder="Para cálculo automático de rota" /></label>
+      <div class="grid-2">
+        <label>Consumo (km/L)<input id="cfg-fr-consumo" type="number" step="0.1" min="0.1" required /></label>
+        <label>Combustível (R$/L)<input id="cfg-fr-combustivel" type="number" step="0.01" min="0" required /></label>
+      </div>
+      <div class="grid-2">
+        <label>Valor/hora (R$)<input id="cfg-fr-hora" type="number" step="0.01" min="0" required /></label>
+        <label>Margem padrão (%)<input id="cfg-fr-margem" type="number" step="1" min="0" max="94" required /></label>
+      </div>
+      <div class="modal-acoes">
+        <button type="button" class="btn btn-ghost" data-fechar="modal-config-frete">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar Padrões</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-calendario" class="modal" style="max-width:560px;">
+    <div>
+      <div class="cal-topo">
+        <button type="button" id="cal-prev" class="btn btn-ghost btn-sm">◀</button>
+        <strong id="cal-mes-titulo" style="font-size:1.15rem;"></strong>
+        <div style="display:flex;gap:4px;">
+          <button type="button" id="cal-hoje" class="btn btn-sec btn-sm">Hoje</button>
+          <button type="button" id="cal-next" class="btn btn-ghost btn-sm">▶</button>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <label>Visualizar
+          <select id="cal-filtro">
+            <option value="todos">Entregas e Validades</option>
+            <option value="entregas">Só Entregas</option>
+            <option value="validades">Só Validades do Estoque</option>
+          </select>
+        </label>
+        <label>Limite entregas/dia (alerta)
+          <input id="cal-limite-dia" type="number" min="1" max="50" value="3" />
+        </label>
+      </div>
+      <div id="cal-resumo-mes" class="resumo-grid"></div>
+      <div class="cal-dias-semana">
+        <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+      </div>
+      <div id="cal-grid" class="cal-grid"></div>
+      <div id="cal-detalhe-dia" class="cal-detalhe"></div>
+      <div class="modal-acoes">
+        <button type="button" class="btn btn-ghost" data-fechar="modal-calendario">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="modal-notificacoes" class="modal">
+    <div>
+      <h2>Central de Notificações</h2>
+      <div class="preview-custo" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span id="notif-status-permissao">Alertas no aparelho</span>
+        <div style="display:flex;gap:6px;">
+          <button id="btn-ativar-notif" class="btn btn-primary btn-sm">Ativar</button>
+          <button id="btn-testar-notif" class="btn btn-ghost btn-sm">Testar</button>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <label style="display:flex;align-items:center;gap:6px;"><input id="cfg-notif-validade" type="checkbox" style="width:auto;" /> Validade</label>
+        <label style="display:flex;align-items:center;gap:6px;"><input id="cfg-notif-estoque" type="checkbox" style="width:auto;" /> Estoque</label>
+      </div>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <label style="display:flex;align-items:center;gap:6px;"><input id="cfg-notif-entregas" type="checkbox" style="width:auto;" /> Entregas</label>
+        <label>Avisar entrega antes (min)<input id="cfg-notif-min-entrega" type="number" min="15" step="15" value="120" /></label>
+      </div>
+      <div id="lista-central-notificacoes" class="lista-historico"></div>
+      <div class="modal-acoes">
+        <button type="button" class="btn btn-ghost" data-fechar="modal-notificacoes">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="modal-exportar" class="modal">
+    <div>
+      <h2>Exportar Dados</h2>
+      <p class="subtitulo">Planilhas CSV (Excel) ou Backup completo em JSON.</p>
+      <div class="export-acoes">
+        <button id="btn-baixar-json" class="btn btn-primary btn-full">Backup Completo (JSON)</button>
+        <button id="btn-baixar-csv" class="btn btn-sec btn-full">CSV: Ingredientes</button>
+        <button id="btn-baixar-csv-receitas" class="btn btn-sec btn-full">CSV: Receitas e Preços/kg</button>
+        <button id="btn-baixar-csv-pedidos" class="btn btn-sec btn-full">CSV: Pedidos</button>
+        <button id="btn-baixar-csv-caixa" class="btn btn-sec btn-full">CSV: Caixa (período atual)</button>
+        <button id="btn-baixar-csv-fretes" class="btn btn-sec btn-full">CSV: Fretes</button>
+      </div>
+      <div class="modal-acoes">
+        <button type="button" class="btn btn-ghost" data-fechar="modal-exportar">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <pwa-install id="pwa-install" manifest-url="./manifest.json"></pwa-install>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script>
+    if (!window.matchMedia("(display-mode: standalone)").matches) {
+      const s = document.createElement("script");
+      s.type = "module";
+      s.src = "https://cdn.jsdelivr.net/npm/@khmyznikov/pwa-install@0.7.0/dist/pwa-install.bundle.js";
+      document.head.appendChild(s);
+    }
+  </script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
